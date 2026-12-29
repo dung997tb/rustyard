@@ -19,6 +19,21 @@ DeepInstinct = "MALICIOUS"
 Sophos = "Generic ML PUA (PUA)"
 
 [[flagged]]
+app = "rclash"
+repository = "https://github.com/2716190547/Rclash"
+repo_id = 1493666244
+owner_id = 162659245
+version = "v0.2.8"
+file = "Rclash-v0.2.8-windows-x86_64-setup.exe"
+sha256 = "2ed988c5a3e1d51b481f7121b573eb7348f5ccbe13b710e72fe5cfa08b44bb82"
+date = "2026-12-29"
+pull_request = 774
+
+[flagged.engines]
+"Microsoft Defender" = "Trojan:Win32/Wacatac.B!ml"
+Trapmine = "malicious.high.ml.score"
+
+[[flagged]]
 app = "rusterm"
 repository = "https://github.com/Anerson-Auf/Rusterm"
 repo_id = 1502046438
