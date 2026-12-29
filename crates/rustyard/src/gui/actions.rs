@@ -260,7 +260,7 @@ impl Rustyard {
         }
     }
 
-    fn modal(&self) -> bool {
+    pub(super) fn modal(&self) -> bool {
         self.dialog.is_some() || self.run.as_ref().is_some_and(|r| !r.hidden)
     }
 
@@ -274,10 +274,10 @@ impl Rustyard {
             }
         } else if let Some(walk) = &self.walk {
             Message::Onboard(walk.way_out())
-        } else if self.features_open {
-            Message::ToggleFeatures
         } else if self.detail.is_some() {
             Message::Back
+        } else if self.features_open {
+            Message::ToggleFeatures
         } else {
             return Task::none();
         };
@@ -425,7 +425,7 @@ impl Rustyard {
         let (paths, url, index) = (self.paths.clone(), self.config.registry_url.clone(), self.index.clone());
         work(
             move || match registry::sync(&paths, &url, &index) {
-                Ok(registry::SyncOutcome::Updated(i)) => Ok(Some(i)),
+                Ok(registry::SyncOutcome::Updated(i)) => Ok(Some(*i)),
                 Ok(registry::SyncOutcome::Unchanged) => Ok(None),
                 Err(e) => Err(e.to_string()),
             },
@@ -436,6 +436,7 @@ impl Rustyard {
     pub(super) fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Nav(p) => {
+                self.language_menu = None;
                 self.page = p;
                 self.shown = PAGE;
                 self.detail = None;
@@ -486,7 +487,10 @@ impl Rustyard {
                 self.featured = at.unwrap_or(self.featured + 1) % n;
             }
             Message::More => self.shown = self.shown.saturating_add(PAGE),
-            Message::Resized(w) => self.width = w,
+            Message::Resized(w) => {
+                self.language_menu = None;
+                self.width = w;
+            }
             Message::AutoUpdate(id, on) => {
                 if on {
                     self.config.auto_update.insert(id);
@@ -521,7 +525,7 @@ impl Rustyard {
                     );
                     if !text.ends_with(['.', '!', '?', '。', '！', '？']) {
                         text.push(match self.locale() {
-                            Locale::En | Locale::Ru | Locale::Vi => '.',
+                            Locale::En | Locale::Ru | Locale::Tr | Locale::Uk | Locale::Vi => '.',
                             Locale::ZhCn | Locale::Ja => '。',
                         });
                     }
@@ -1035,7 +1039,9 @@ impl Rustyard {
                 self.config.theme = t;
                 self.save_config();
             }
+            Message::LanguageMenu(action) => return self.update_language_menu(action),
             Message::SetLanguage(lang) => {
+                self.language_menu = None;
                 self.config.language = lang;
                 self.save_config();
             }

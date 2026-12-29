@@ -205,7 +205,11 @@ impl Rustyard {
             tooltip::Position::Top,
         )
         .gap(6);
-        let padding = if matches!(t.locale(), Locale::Ru | Locale::Vi) { 6 } else { 9 };
+        let padding = if matches!(t.locale(), Locale::Ru | Locale::Tr | Locale::Uk | Locale::Vi) {
+            6
+        } else {
+            9
+        };
         let star = button(starred(t.common_star(), 13.0, t.ui_font()).height(FILL))
             .height(32)
             .padding([0, padding])

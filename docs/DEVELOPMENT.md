@@ -43,6 +43,7 @@ cargo xtask gui-preview --list --json
 cargo xtask gui-preview --screen settings --locale ja --json
 cargo xtask gui-preview --screen search --query "text editor" --locale en --json
 cargo xtask gui-preview --screen card --app bat --step scroll:400 --locale zh-CN --json
+cargo xtask gui-preview --screen settings --locale en --step click:Language --json
 cargo xtask gui-preview --screen settings --locale ja --step click:English --json
 cargo xtask gui-preview --screen batch --step cancel --json
 ```
@@ -52,6 +53,8 @@ For agents, `--json` reserves stdout for a single JSON object. The initial frame
 Use `--list` for identifiers from the embedded catalog. `--locale` sets the simulated system language, just like `--system`. The search and card defaults are `grep` and `ripgrep`. Each run starts with fresh fixtures. Setup is a read-only Windows preview.
 
 Repeat `--step` to build a sequence. Use `click:LABEL` for a unique visible text or `at:X,Y` for a logical point from `state.actions` in the previous frame. For example, two controls can have the same System label. Use `scroll:400` to scroll down or `scroll:-400` to scroll up, `back` to leave a card, and `cancel` to click the dialog's Cancel button. A clickable label may initiate a blocked action. The driver rejects messages such as opening a URL, installing software or changing the system.
+
+In Settings, click the Language label to inspect the dropdown. A direct click on a hidden language name such as `click:English` opens the dropdown first. While the menu is open, clicks and captures by label target only its options. The driver scrolls the requested option into view when the list is long.
 
 ### Smart Capture
 
@@ -76,7 +79,7 @@ cargo xtask gui-preview --scenario all --matrix
 
 Each invocation prints a new run directory. Open a PNG to see the iced view. Its JSON lists the logical window size, scale, theme, selected and resolved languages, screen, query, item count, visible text rectangles, scroll offsets and clickable labels found by hit testing. Points and rectangles use logical pixels. A text overflow warning means the paragraph needs more room than its layout box. Check the image because the text can extend into padding. The locator rejects missing or ambiguous visible labels.
 
-The default scenario scrolls the catalog, enters a search through the text input and opens a fixture card. It clicks the language controls in Settings and replays the choices on the card to check that navigation and the query survive. It reloads the saved config with an English system locale and clicks System. The batch scenario checks all 21 selected IDs before clicking Cancel.
+The default scenario scrolls the catalog, enters a search through the text input and opens a fixture card. In Settings it dismisses an empty language search with Escape, searches by native name and locale code, and selects results by click and Enter. It replays the choices on the card to check that navigation and the query survive, then reloads the saved config with an English system locale and clicks System. The batch scenario checks all 21 selected IDs before clicking Cancel.
 
 `events.jsonl` distinguishes widget events from messages sent directly to the model. The driver uses Tiny-Skia, the embedded index, fixture plans and an isolated, temporary profile. It skips startup probes, restricts messages before update, and processes only widget operations from the iced task queue. The desktop app and CLI have no preview switch. Native Windows dialogs, assistive technology and GPU rendering still need separate checks.
 
@@ -99,7 +102,7 @@ by more than 3 on the 0–255 scale. Add `--fail-on-diff` for a nonzero exit aft
 
 To exercise the error path, use `--scenario missing-button`, `--scenario blocked-action` or `--scenario timeout --timeout-ms 50`. Each should exit with an error and print the last frame path.
 
-The matrix renders nine desktop views in English, Simplified Chinese, Japanese and Russian at 1180×780 and 860×560, both themes and 100% and 150% scale. That produces 288 images. Windows adds 16 setup images at 480×360 for a total of 304. Use the same fonts as the desktop app for Chinese and Japanese, including Noto Sans CJK SC and JP on Linux. CI checks the JSON response and language switching on Windows. Select `gui_matrix` when running CI manually to download the full set from the workflow artifacts.
+The matrix renders nine desktop views in English, Simplified Chinese, Japanese, Russian and Turkish at 1180×780 and 860×560, both themes and 100% and 150% scale. That produces 360 images. Windows adds 20 setup images at 480×360 for a total of 380. Use the same fonts as the desktop app for Chinese and Japanese, including Noto Sans CJK SC and JP on Linux. CI checks the JSON response and language switching on Windows. Select `gui_matrix` when running CI manually to download the full set from the workflow artifacts.
 
 ### Layout Doctor
 
@@ -138,7 +141,7 @@ The check cannot tell whether an `EXTERNAL` comment is true. In review, ask whet
 
 Use the active `I18n` in the desktop app and Windows setup. Put the whole message in
 [`crates/rustyard/locales`](../crates/rustyard/locales). Add the same key and named placeholders to
-`en.toml`, `zh-CN.toml`, `ja.toml`, `ru.toml` and `vi.toml` in one change. Translators can reorder the placeholders.
+`en.toml`, `zh-CN.toml`, `ja.toml`, `ru.toml`, `tr.toml`, `uk.toml` and `vi.toml` in one change. Translators can reorder the placeholders.
 For example, use `t.settings_version(VERSION)` for the version. Read app names, counts, paths and
 other changing values from the registry or runtime state. Use IDs or enums for decisions so a
 translation change cannot change behavior.

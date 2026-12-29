@@ -361,7 +361,7 @@ Linux needs `libxkbcommon-dev` and `libwayland-dev` to build the app. CI runs th
 - **No AI decides installs.** Discovery and installation follow fixed rules.
 - **Adding an app never needs Rust code.** Teach the file matcher a general naming rule instead, with a test in `crates/core/src/assets.rs`.
 - **Be honest in the UI.** If Rustyard can't verify, automate or undo something, it says so.
-- **Localize desktop text.** Use the [four catalogs and their checks](docs/DEVELOPMENT.md#desktop-text) for labels, messages and setup. Read changing values from their source and pass them as placeholders.
+- **Localize desktop text.** Use the [seven catalogs and their checks](docs/DEVELOPMENT.md#desktop-text) for labels, messages and setup. Read changing values from their source and pass them as placeholders.
 - **Don't break the API.** The JSON in `crates/core/src/api.rs` only gains fields. Update `site/openapi.json` in the same change.
 
 Crates, dependencies, the macOS app bundle and signing: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). How it all fits together: [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md).
@@ -409,7 +409,7 @@ If you build someone else's idea, write `Idea by @their-login` in the pull reque
 | 🧭 Compass | Improving the documentation |
 | 💡 Idea | Having an idea that someone else built |
 
-Fix a bug in Rustyard itself, or improve its code, and you are an **MVP**. The five with the most of these changes are at the top of the contributors in the [README](README.md#contributors) and on [rustyard.store](https://rustyard.store/about/#thanks). There, a **fix** is a bug fixed in Rustyard itself, and an **update** is a change to a listed app.
+Fix a bug in Rustyard itself, or improve its code, and you are an **MVP**. The five with the most of these changes are at the top of the contributors in the [README](README.md#contributors) and on [rustyard.store](https://rustyard.store/about/#thanks).
 
 Your first merged pull request also gives you a contributor number, counted in the order of people's first merges. The Rustyard team and bots are not counted. If you added your own app, the comment also has its **Listed on Rustyard** badge for your README.
 

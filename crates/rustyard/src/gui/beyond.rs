@@ -202,41 +202,52 @@ mod tests {
 
     #[test]
     fn beyond_strings_localize_across_all_locales() {
-        let (en, zh, ja, ru, vi) = (
+        let (en, zh, ja, ru, tr, uk, vi) = (
             I18n::new(Locale::En),
             I18n::new(Locale::ZhCn),
             I18n::new(Locale::Ja),
             I18n::new(Locale::Ru),
+            I18n::new(Locale::Tr),
+            I18n::new(Locale::Uk),
             I18n::new(Locale::Vi),
         );
         assert_eq!(en.beyond_title(), "Beyond Rust");
         assert_eq!(zh.beyond_title(), "Rust 之外");
         assert_eq!(ja.beyond_title(), "Rust 以外");
         assert_eq!(ru.beyond_title(), "Кроме Rust");
+        assert_eq!(tr.beyond_title(), "Rust'ın ötesi");
+        assert_eq!(uk.beyond_title(), "За межами Rust");
         assert_eq!(vi.beyond_title(), "Ngoài Rust");
 
         assert_eq!(en.beyond_heading("Zig"), "Apps written in Zig");
         assert_eq!(zh.beyond_heading("Zig"), "Zig 编写的应用");
         assert_eq!(ja.beyond_heading("Zig"), "Zig 製アプリ");
         assert_eq!(ru.beyond_heading("Zig"), "Приложения на Zig");
+        assert_eq!(tr.beyond_heading("Zig"), "Zig ile yazılmış uygulamalar");
+        assert_eq!(uk.beyond_heading("Zig"), "Застосунки, написані мовою Zig");
         assert_eq!(vi.beyond_heading("Zig"), "Ứng dụng viết bằng Zig");
 
         assert_eq!(en.beyond_also_in("Zig"), "Also in Zig");
         assert_eq!(zh.beyond_also_in("Zig"), "另见 Zig");
         assert_eq!(ja.beyond_also_in("Zig"), "Zig の該当アプリ");
         assert_eq!(ru.beyond_also_in("Zig"), "Также на Zig");
+        assert_eq!(tr.beyond_also_in("Zig"), "Ayrıca Zig");
+        assert_eq!(uk.beyond_also_in("Zig"), "Також у Zig");
         assert_eq!(vi.beyond_also_in("Zig"), "Cũng thuộc Zig");
 
         assert_eq!(en.common_partly_rust_pct("Zig", 40), "Partly Zig · 40%");
         assert_eq!(zh.common_partly_rust_pct("Zig", 40), "部分 Zig · 40%");
         assert_eq!(ja.common_partly_rust_pct("Zig", 40), "一部 Zig · 40%");
         assert_eq!(ru.common_partly_rust_pct("Zig", 40), "На Zig · 40\u{a0}%");
+        assert_eq!(tr.common_partly_rust_pct("Zig", 40), "Kısmen Zig · %40");
 
         assert_eq!(en.apps_rust_pct(40, "Zig"), "40% Zig");
         assert_eq!(zh.apps_rust_pct(40, "Zig"), "40% Zig");
         assert_eq!(ja.apps_rust_pct(40, "Zig"), "Zig 40%");
         assert_eq!(ru.apps_rust_pct(40, "Zig"), "40\u{a0}% Zig");
+        assert_eq!(tr.apps_rust_pct(40, "Zig"), "%40 Zig");
 
         assert_eq!(ru.app_count(22), "22 приложения");
+        assert_eq!(tr.app_count(22), "22 uygulama");
     }
 }

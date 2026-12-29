@@ -11,6 +11,8 @@ fn main() {
     println!("cargo:rerun-if-changed=locales/zh-CN.toml");
     println!("cargo:rerun-if-changed=locales/ja.toml");
     println!("cargo:rerun-if-changed=locales/ru.toml");
+    println!("cargo:rerun-if-changed=locales/tr.toml");
+    println!("cargo:rerun-if-changed=locales/uk.toml");
     println!("cargo:rerun-if-changed=locales/vi.toml");
     // EXTERNAL: Windows takes a program's icon, version details and manifest from inside the .exe.
     #[cfg(windows)]
@@ -36,17 +38,23 @@ fn generate_i18n() {
     let zh = load_catalog(&locales_dir.join("zh-CN.toml"));
     let ja = load_catalog(&locales_dir.join("ja.toml"));
     let ru = load_catalog(&locales_dir.join("ru.toml"));
+    let tr = load_catalog(&locales_dir.join("tr.toml"));
+    let uk = load_catalog(&locales_dir.join("uk.toml"));
     let vi = load_catalog(&locales_dir.join("vi.toml"));
 
     validate_keys(&en, &zh, "zh-CN.toml");
     validate_keys(&en, &ja, "ja.toml");
     validate_keys(&en, &ru, "ru.toml");
+    validate_keys(&en, &tr, "tr.toml");
+    validate_keys(&en, &uk, "uk.toml");
     validate_keys(&en, &vi, "vi.toml");
 
     let mut out = String::new();
     let mut missing_zh = Vec::new();
     let mut missing_ja = Vec::new();
     let mut missing_ru = Vec::new();
+    let mut missing_tr = Vec::new();
+    let mut missing_uk = Vec::new();
     let mut missing_vi = Vec::new();
 
     out.push_str("#[allow(dead_code)]\nimpl I18n {\n");
@@ -102,6 +110,36 @@ fn generate_i18n() {
             }
         };
 
+        let tr_val = match tr.get(key) {
+            Some(v) => {
+                let tr_params = extract_placeholders(v, "tr.toml", key);
+                let tr_set: BTreeSet<&str> = tr_params.iter().map(String::as_str).collect();
+                if tr_set != en_set {
+                    panic!("placeholder mismatch for `{key}` in tr.toml: expected {en_set:?}, got {tr_set:?}");
+                }
+                v.as_str()
+            }
+            None => {
+                missing_tr.push(key.as_str());
+                en_val.as_str()
+            }
+        };
+
+        let uk_val = match uk.get(key) {
+            Some(v) => {
+                let uk_params = extract_placeholders(v, "uk.toml", key);
+                let uk_set: BTreeSet<&str> = uk_params.iter().map(String::as_str).collect();
+                if uk_set != en_set {
+                    panic!("placeholder mismatch for `{key}` in uk.toml: expected {en_set:?}, got {uk_set:?}");
+                }
+                v.as_str()
+            }
+            None => {
+                missing_uk.push(key.as_str());
+                en_val.as_str()
+            }
+        };
+
         let vi_val = match vi.get(key) {
             Some(v) => {
                 let vi_params = extract_placeholders(v, "vi.toml", key);
@@ -124,6 +162,8 @@ fn generate_i18n() {
             let _ = writeln!(out, "            Locale::ZhCn => {:?},", unescape_braces(zh_val));
             let _ = writeln!(out, "            Locale::Ja => {:?},", unescape_braces(ja_val));
             let _ = writeln!(out, "            Locale::Ru => {:?},", unescape_braces(ru_val));
+            let _ = writeln!(out, "            Locale::Tr => {:?},", unescape_braces(tr_val));
+            let _ = writeln!(out, "            Locale::Uk => {:?},", unescape_braces(uk_val));
             let _ = writeln!(out, "            Locale::Vi => {:?},", unescape_braces(vi_val));
             let _ = writeln!(out, "        }}");
             let _ = writeln!(out, "    }}");
@@ -135,6 +175,8 @@ fn generate_i18n() {
             let _ = writeln!(out, "            Locale::ZhCn => format!({:?}),", zh_val);
             let _ = writeln!(out, "            Locale::Ja => format!({:?}),", ja_val);
             let _ = writeln!(out, "            Locale::Ru => format!({:?}),", ru_val);
+            let _ = writeln!(out, "            Locale::Tr => format!({:?}),", tr_val);
+            let _ = writeln!(out, "            Locale::Uk => format!({:?}),", uk_val);
             let _ = writeln!(out, "            Locale::Vi => format!({:?}),", vi_val);
             let _ = writeln!(out, "        }}");
             let _ = writeln!(out, "    }}");
@@ -145,6 +187,8 @@ fn generate_i18n() {
     write_missing_const(&mut out, "MISSING_ZH_CN", &missing_zh);
     write_missing_const(&mut out, "MISSING_JA", &missing_ja);
     write_missing_const(&mut out, "MISSING_RU", &missing_ru);
+    write_missing_const(&mut out, "MISSING_TR", &missing_tr);
+    write_missing_const(&mut out, "MISSING_UK", &missing_uk);
     write_missing_const(&mut out, "MISSING_VI", &missing_vi);
 
     let out_dir = PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR"));

@@ -33,6 +33,23 @@ pub(super) fn day_in(locale: Locale, stamp: &str) -> Option<String> {
     }
     Some(match locale {
         Locale::En => format!("{name} {day}, {year}"),
+        Locale::Uk => {
+            let months = [
+                "січ.",
+                "лют.",
+                "бер.",
+                "квіт.",
+                "трав.",
+                "черв.",
+                "лип.",
+                "серп.",
+                "вер.",
+                "жовт.",
+                "лист.",
+                "груд.",
+            ];
+            format!("{day} {} {year} р.", months[month - 1])
+        }
         Locale::Ru => {
             let months = [
                 "янв.",
@@ -49,6 +66,13 @@ pub(super) fn day_in(locale: Locale, stamp: &str) -> Option<String> {
                 "дек.",
             ];
             format!("{day} {} {year} г.", months[month - 1])
+        }
+        Locale::Tr => {
+            let months = [
+                "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım",
+                "Aralık",
+            ];
+            format!("{day} {} {year}", months[month - 1])
         }
         Locale::Vi => format!("{day} thg {month}, {year}"),
         Locale::ZhCn | Locale::Ja => format!("{year}年{month}月{day}日"),
@@ -141,10 +165,25 @@ mod tests {
     #[test]
     fn russian_dates_keep_validation_and_identifiers() {
         assert_eq!(day_in(Locale::Ru, "2026-12-21").as_deref(), Some("21 дек. 2026 г."));
+        assert_eq!(day_in(Locale::Uk, "2026-01-21").as_deref(), Some("21 січ. 2026 р."));
+        assert_eq!(day_in(Locale::Uk, "2026-09-21").as_deref(), Some("21 вер. 2026 р."));
+        assert_eq!(day_in(Locale::Uk, "2026-11-21").as_deref(), Some("21 лист. 2026 р."));
+        assert_eq!(day_in(Locale::Uk, "2026-12-21").as_deref(), Some("21 груд. 2026 р."));
         assert_eq!(day_in(Locale::Ru, "2024-02-29").as_deref(), Some("29 февр. 2024 г."));
         assert_eq!(day_in(Locale::Ru, "2026-02-29"), None);
         let data = "https://example.com/2026-12-21 v2026-12-21 2026-12-21T09:30:00Z";
         assert_eq!(in_text_in(Locale::Ru, data), data);
+    }
+
+    #[test]
+    fn turkish_dates_keep_validation_and_identifiers() {
+        assert_eq!(day_in(Locale::Tr, "2026-12-29").as_deref(), Some("29 Aralık 2026"));
+        assert_eq!(day_in(Locale::Tr, "2026-01-05").as_deref(), Some("5 Ocak 2026"));
+        assert_eq!(day_in(Locale::Tr, "2024-02-29").as_deref(), Some("29 Şubat 2024"));
+        assert_eq!(day_in(Locale::Tr, "2026-02-29"), None);
+        let data = "https://example.com/2026-12-21 v2026-12-21 2026-12-21T09:30:00Z";
+        assert_eq!(in_text_in(Locale::Tr, data), data);
+        assert_eq!(in_text_in(Locale::Tr, "Kontrol 2026-12-18."), "Kontrol 18 Aralık 2026.");
     }
 
     #[test]
