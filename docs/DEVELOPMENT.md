@@ -138,7 +138,7 @@ The check cannot tell whether an `EXTERNAL` comment is true. In review, ask whet
 
 Use the active `I18n` in the desktop app and Windows setup. Put the whole message in
 [`crates/rustyard/locales`](../crates/rustyard/locales). Add the same key and named placeholders to
-`en.toml`, `zh-CN.toml`, `ja.toml` and `ru.toml` in one change. Translators can reorder the placeholders.
+`en.toml`, `zh-CN.toml`, `ja.toml`, `ru.toml` and `vi.toml` in one change. Translators can reorder the placeholders.
 For example, use `t.settings_version(VERSION)` for the version. Read app names, counts, paths and
 other changing values from the registry or runtime state. Use IDs or enums for decisions so a
 translation change cannot change behavior.

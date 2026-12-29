@@ -2,11 +2,14 @@
 Type=Application
 Name=Rustyard
 GenericName=App Store
+GenericName[vi]=Cửa hàng ứng dụng
 Comment=Find, install and update applications written in Rust
+Comment[vi]=Tìm, cài đặt và cập nhật các ứng dụng viết bằng Rust
 Exec=rustyard
 Icon=io.github.rustyardorg.rustyard
 Terminal=false
 Categories=System;PackageManager;
 Keywords=rust;store;install;update;alternative;
+Keywords[vi]=rust;cửa hàng;cài đặt;cập nhật;thay thế;
 StartupNotify=true
 StartupWMClass=io.github.rustyardorg.rustyard

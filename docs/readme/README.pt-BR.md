@@ -36,6 +36,7 @@
   <a href="README.hi.md">हिन्दी</a> ·
   <b>Português (Brasil)</b> ·
   <a href="README.ru.md">Русский</a> ·
+  <a href="README.vi.md">Tiếng Việt</a> ·
   <a href="README.zh-CN.md">简体中文</a>
 </p>
 

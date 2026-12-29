@@ -207,6 +207,7 @@ impl I18n {
             LanguageChoice::ZhCn => Locale::ZhCn.native_name(),
             LanguageChoice::Ja => Locale::Ja.native_name(),
             LanguageChoice::Ru => Locale::Ru.native_name(),
+            LanguageChoice::Vi => Locale::Vi.native_name(),
         }
     }
 
@@ -303,7 +304,7 @@ impl I18n {
 
     pub(super) fn decimal(self, value: f64) -> String {
         let text = format!("{value:.1}");
-        if self.locale == Locale::Ru {
+        if matches!(self.locale, Locale::Ru | Locale::Vi) {
             text.replace('.', ",")
         } else {
             text
@@ -323,7 +324,7 @@ impl I18n {
                 let mb = if *size > 0 {
                     let size = self.common_mb(self.decimal(*size as f64 / 1_048_576.0));
                     match self.locale {
-                        Locale::En | Locale::Ru => format!(" ({size})"),
+                        Locale::En | Locale::Ru | Locale::Vi => format!(" ({size})"),
                         Locale::ZhCn | Locale::Ja => format!("（{size}）"),
                     }
                 } else {
@@ -361,7 +362,7 @@ impl I18n {
     fn join_list<'a>(self, items: impl IntoIterator<Item = &'a str>, and: bool) -> String {
         let items: Vec<&str> = items.into_iter().collect();
         let sep = match self.locale {
-            Locale::En | Locale::Ru => ", ",
+            Locale::En | Locale::Ru | Locale::Vi => ", ",
             Locale::ZhCn | Locale::Ja => "、",
         };
         match items.as_slice() {
@@ -393,7 +394,7 @@ impl I18n {
             parts.push(self.needs_cov_unknown(self.feature_names(index, &c.unknown, true)));
         }
         let sep = match self.locale {
-            Locale::En | Locale::Ru => ", ",
+            Locale::En | Locale::Ru | Locale::Vi => ", ",
             Locale::ZhCn | Locale::Ja => "、",
         };
         parts.join(sep)
@@ -560,6 +561,7 @@ mod tests {
         assert!(MISSING_ZH_CN.is_empty(), "missing in zh-CN.toml: {MISSING_ZH_CN:?}");
         assert!(MISSING_RU.is_empty(), "missing in ru.toml: {MISSING_RU:?}");
         assert!(MISSING_JA.is_empty(), "missing in ja.toml: {MISSING_JA:?}");
+        assert!(MISSING_VI.is_empty(), "missing in vi.toml: {MISSING_VI:?}");
     }
 
     #[test]
@@ -603,6 +605,12 @@ mod tests {
         assert_eq!(I18n::en().app_count(21), "21 apps");
         assert_eq!(I18n::new(Locale::ZhCn).app_count(2), "2 个应用");
         assert_eq!(I18n::new(Locale::Ja).app_count(21), "21 個のアプリ");
+        let vi = I18n::new(Locale::Vi);
+        assert_eq!(vi.app_count(1), "1 ứng dụng");
+        assert_eq!(vi.app_count(21), "21 ứng dụng");
+        assert_eq!(vi.and_list(["a", "b", "c"]), "a, b và c");
+        assert_eq!(vi.or_list(["a", "b"]), "a hoặc b");
+        assert_eq!(vi.common_mb(vi.decimal(2.5)), "2,5 MB");
     }
 
     #[test]
@@ -641,6 +649,7 @@ mod tests {
         assert_eq!(zh.language_choice(LanguageChoice::En), "English");
         assert_eq!(en.language_choice(LanguageChoice::ZhCn), "简体中文");
         assert_eq!(en.language_choice(LanguageChoice::Ja), "日本語");
+        assert_eq!(en.language_choice(LanguageChoice::Vi), "Tiếng Việt");
     }
 
     #[test]
@@ -651,6 +660,10 @@ mod tests {
         assert_eq!(en.ui_font(), super::super::style::UI);
         let ru = I18n::new(Locale::Ru);
         assert_eq!(ru.ui_font(), en.ui_font());
+        let vi = I18n::new(Locale::Vi);
+        assert_eq!(vi.ui_font(), en.ui_font());
+        assert_eq!(vi.medium_font(), en.medium_font());
+        assert_eq!(vi.semibold_font(), en.semibold_font());
         assert_eq!(ru.medium_font(), en.medium_font());
         assert_eq!(ru.semibold_font(), en.semibold_font());
         assert_eq!(en.medium_font(), super::super::style::MEDIUM);
